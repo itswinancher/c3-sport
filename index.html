@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0b0b0d">
+<title>C3 Sport</title>
+<style>
+:root{--bg:#0b0b0d;--tile:#17171b;--line:#26262c;--red:#e10600;--grey:#8a8a93;--txt:#f2f2f4;--cyan:#2ed3f0;--orange:#ff9800;--green:#34d058;--yellow:#ffd60a;--sky:#7fb8ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{min-height:100vh;padding:env(safe-area-inset-top) 0 calc(70px + env(safe-area-inset-bottom))}
+h1,h2,h3{margin:0}
+.wrap{max-width:560px;margin:0 auto;padding:14px}
+.brand{display:flex;align-items:center;gap:10px;padding:6px 0 12px}
+.brand svg{width:34px;height:34px}
+.brand b{color:var(--red);font-size:20px;letter-spacing:1px}
+.brand small{display:block;color:var(--grey);font-size:12px}
+.card{background:var(--tile);border-radius:14px;padding:14px;margin:10px 0}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:15px;font-size:17px;font-weight:700;background:var(--red);color:#fff;margin:8px 0;cursor:pointer;text-align:center;text-decoration:none}
+.btn.sec{background:#2a2a31}
+.btn.ok{background:#1f7a37}
+.btn:disabled{opacity:.45}
+.btn.small{display:inline-block;width:auto;padding:8px 12px;font-size:14px;margin:4px 4px 0 0}
+input{width:100%;padding:14px;border-radius:12px;border:1px solid var(--line);background:#0f0f12;color:var(--txt);font-size:18px;margin:6px 0}
+label{color:var(--grey);font-size:13px}
+.muted{color:var(--grey);font-size:14px}
+.err{color:#ff6b6b;min-height:20px;font-size:14px}
+.tabs{display:flex;gap:6px;margin-bottom:8px}
+.tabs button{flex:1;padding:10px;border-radius:10px;border:0;background:#202026;color:var(--grey);font-weight:700}
+.tabs button.on{background:#33333b;color:#fff}
+.status{display:flex;align-items:center;gap:8px;font-size:14px;color:#bbb}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--orange)}
+.dot.g{background:var(--green)}
+.hide{display:none!important}
+/* tableau de bord */
+.lights{display:flex;justify-content:space-between;padding:4px 2px 10px}
+.lights i{width:8.5%;aspect-ratio:1;border-radius:50%;background:#222228;transition:background .1s}
+.dash{display:grid;grid-template-columns:1fr 1.1fr 1fr;align-items:center;text-align:center}
+.big{font-size:64px;font-weight:800;line-height:1}
+.gear{font-size:96px;font-weight:900;line-height:1}
+.unit{color:var(--grey);font-size:13px}
+.rpmbar{height:12px;border-radius:6px;background:#222228;overflow:hidden;margin:10px 0 2px;position:relative}
+.rpmbar div{height:100%;background:linear-gradient(90deg,#fff,var(--red));width:0;transition:width .25s}
+.rpmbar:after{content:"";position:absolute;left:84.6%;top:0;bottom:0;right:0;background:rgba(225,6,0,.25)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.t{background:var(--tile);border-radius:12px;padding:9px 10px;border-left:4px solid var(--c,#888)}
+.t span{display:block;color:var(--grey);font-size:12px}
+.t b{font-size:22px}
+.t em{font-style:normal;color:var(--grey);font-size:12px;margin-left:3px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);gap:8px}
+.row:last-child{border-bottom:0}
+.money{font-size:42px;font-weight:900;color:var(--yellow)}
+.stars{display:flex;gap:4px}
+.stars button{background:none;border:0;font-size:32px;color:#3a3a42;padding:0 2px;cursor:pointer}
+.stars button.on{color:var(--yellow)}
+.q{display:flex;justify-content:space-between;align-items:center;padding:6px 0}
+.score{font-size:54px;font-weight:900}
+.bar{height:8px;background:#26262c;border-radius:4px;overflow:hidden;margin-top:4px}
+.bar div{height:100%}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#111114;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border:0;color:var(--grey);padding:10px 0 12px;font-size:11px}
+nav button svg{display:block;margin:0 auto 3px;width:22px;height:22px;fill:currentColor}
+nav button.on{color:var(--red)}
+.banner{background:#1d1d23;border:1px solid #33333b;border-radius:12px;padding:12px;margin:8px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">
+    <svg viewBox="0 0 108 108"><rect width="108" height="108" rx="22" fill="#151518"/><path fill="#e10600" d="M30 52 54 36l24 16v8L54 44 30 60z"/><path fill="#e10600" d="M30 66 54 50l24 16v8L54 58 30 74z"/></svg>
+    <div><b>C3 SPORT</b><small id="who">Covoiturage &amp; tableau de bord</small></div>
+    <div style="flex:1"></div>
+    <div class="status"><div class="dot" id="dot"></div><span id="status">Déconnecté</span></div>
+  </div>
+
+  <!-- 1. connexion au boitier -->
+  <section id="v-connect">
+    <div class="card">
+      <h2>Bienvenue à bord</h2>
+      <p class="muted">Approche-toi de la voiture (Bluetooth activé) puis touche le bouton. La musique en Bluetooth continue de marcher.</p>
+      <button class="btn" id="b-connect">Se connecter à la voiture</button>
+      <div class="err" id="e-connect"></div>
+    </div>
+    <div class="banner hide" id="get-app">
+      <b>Tu as Android ?</b>
+      <p class="muted">L'app C3 Sport marche aussi sans Chrome.</p>
+      <a class="btn sec" id="open-app" href="#">Ouvrir l'app</a>
+      <a class="btn sec" href="C3Sport.apk" download>Installer l'app (APK)</a>
+    </div>
+    <div class="banner hide" id="no-bt">
+      <b>Bluetooth web indisponible</b>
+      <p class="muted">Ouvre cette page dans <b>Chrome</b> sur Android ou sur ordinateur. Sur iPhone, utilise l'app gratuite « Bluefy ».</p>
+    </div>
+  </section>
+
+  <!-- 2. compte passager -->
+  <section id="v-login" class="hide">
+    <div class="card">
+      <div class="tabs"><button id="tab-log" class="on">J'ai un compte</button><button id="tab-reg">Créer un compte</button></div>
+      <label>Prénom</label><input id="i-name" maxlength="15" autocomplete="given-name">
+      <label>Code secret (4 chiffres)</label><input id="i-pin" inputmode="numeric" pattern="[0-9]*" maxlength="4" type="password" autocomplete="off">
+      <p class="muted hide" id="reg-hint">Pour créer un compte, scanne le QR code affiché sur l'écran de la voiture (dernière page).</p>
+      <button class="btn" id="b-login">Monter à bord</button>
+      <div class="err" id="e-login"></div>
+    </div>
+    <button class="btn sec" id="b-owner">Je suis le conducteur</button>
+  </section>
+
+  <!-- 3. conducteur : code -->
+  <section id="v-ownerlogin" class="hide">
+    <div class="card">
+      <h2 id="own-title">Code conducteur</h2>
+      <p class="muted" id="own-hint">Seul le conducteur voit les avis et les sommes dues.</p>
+      <input id="i-own" inputmode="numeric" pattern="[0-9]*" maxlength="4" type="password" autocomplete="off">
+      <button class="btn" id="b-own">Entrer</button>
+      <button class="btn sec" id="b-own-back">Retour</button>
+      <div class="err" id="e-own"></div>
+    </div>
+  </section>
+
+  <!-- tableau de bord (passager et conducteur) -->
+  <section id="v-dash" class="hide">
+    <div class="lights" id="lights"></div>
+    <div class="dash">
+      <div><div class="big" id="d-v">--</div><div class="unit">km/h</div></div>
+      <div><div class="gear" id="d-g">-</div><div class="unit">rapport</div></div>
+      <div><div class="big" style="font-size:36px" id="d-r">--</div><div class="unit">tr/min</div></div>
+    </div>
+    <div class="rpmbar"><div id="d-rb"></div></div>
+    <div class="grid" id="tiles"></div>
+  </section>
+
+  <!-- 4. passager : mon trajet -->
+  <section id="v-pax" class="hide">
+    <div class="card">
+      <div class="row"><h3 id="p-hello">Salut</h3><span class="muted" id="p-np"></span></div>
+      <div class="grid">
+        <div class="t" style="--c:#bbb"><span>DISTANCE</span><b id="p-km">0,0</b><em>km</em></div>
+        <div class="t" style="--c:#bbb"><span>DURÉE</span><b id="p-min">0</b><em>min</em></div>
+        <div class="t" style="--c:var(--yellow)"><span>ESSENCE</span><b id="p-l">0,00</b><em>L</em></div>
+      </div>
+      <p class="muted" style="margin:12px 0 0">Ta participation pour l'instant</p>
+      <div class="money" id="p-eur">0,00 €</div>
+      <p class="muted" id="p-debt"></p>
+      <div class="banner hide" id="p-torate"><b>Tu as un trajet à noter</b><button class="btn sec" id="b-torate">Donner mon avis</button></div>
+      <button class="btn" id="b-end">J'arrive : fin de mon trajet</button>
+      <button class="btn sec" id="b-logout">Me déconnecter</button>
+    </div>
+  </section>
+
+  <!-- 5. passager : resume + avis -->
+  <section id="v-sum" class="hide">
+    <div class="card">
+      <h2>Trajet terminé 🏁</h2>
+      <div class="grid" id="s-grid"></div>
+      <p class="muted" style="margin:14px 0 0">Ta participation aux frais</p>
+      <div class="money" id="s-eur"></div>
+      <p class="muted" id="s-detail"></p>
+      <p><b id="s-pay"></b></p>
+    </div>
+    <div class="card" id="s-review">
+      <h3>Comment s'est passé le trajet ?</h3>
+      <div id="s-qs"></div>
+      <input id="s-txt" maxlength="60" placeholder="Un petit mot (facultatif)">
+      <button class="btn" id="b-review">Envoyer mon avis</button>
+      <div class="err" id="e-review"></div>
+    </div>
+    <div class="card hide" id="s-thanks"><h3>Merci pour ton avis ! 🙏</h3><p class="muted">Seul le conducteur peut le lire.</p></div>
+    <button class="btn sec" id="b-again">Nouveau trajet</button>
+  </section>
+
+  <!-- 6. conducteur -->
+  <section id="v-o-pax" class="hide"><div class="card"><h3>Passagers</h3><div id="o-pax"></div></div></section>
+  <section id="v-o-trips" class="hide"><div class="card"><h3>Trajets</h3><div id="o-trips"></div><button class="btn sec" id="b-more-trips">Plus anciens</button></div></section>
+  <section id="v-o-rev" class="hide"><div class="card"><h3>Avis des passagers</h3><div id="o-avg"></div><div id="o-rev"></div><button class="btn sec" id="b-more-rev">Plus anciens</button></div></section>
+  <section id="v-o-me" class="hide">
+    <div class="card">
+      <h3>Ma conduite</h3>
+      <div class="row"><div class="score" id="m-score">--</div><div class="muted" id="m-what" style="text-align:right"></div></div>
+      <div id="m-bars"></div>
+      <p class="muted" id="m-detail"></p>
+    </div>
+    <div class="card">
+      <h3>Réglages</h3>
+      <label>Prix du litre d'essence (€)</label><input id="i-price" inputmode="decimal">
+      <label>Forfait par trajet et par passager (€)</label><input id="i-fee" inputmode="decimal">
+      <button class="btn" id="b-price">Enregistrer</button>
+      <div class="err" id="e-price"></div>
+      <button class="btn sec" id="b-own-out">Quitter le mode conducteur</button>
+    </div>
+  </section>
+</div>
+
+<nav id="nav-o" class="hide">
+  <button data-v="dash" class="on"><svg viewBox="0 0 24 24"><path d="M12 4a10 10 0 0 0-10 10h2a8 8 0 0 1 16 0h2A10 10 0 0 0 12 4zm1 10.3V8h-2v6.3a2 2 0 1 0 2 0z"/></svg>Tableau</button>
+  <button data-v="o-pax"><svg viewBox="0 0 24 24"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM9 13c-3.3 0-7 1.6-7 4v3h14v-3c0-2.4-3.7-4-7-4zm8 0c-.5 0-1 0-1.5.1 1.5 1 2.5 2.3 2.5 3.9v3h5v-3c0-2.2-3.4-4-6-4z"/></svg>Passagers</button>
+  <button data-v="o-trips"><svg viewBox="0 0 24 24"><path d="M5 20 9 4h2l-1 4h4l-1-4h2l4 16h-2l-1-4H8l-1 4zm4-6h6l-1-4h-4z"/></svg>Trajets</button>
+  <button data-v="o-rev"><svg viewBox="0 0 24 24"><path d="m12 2 3 7h7l-5.6 4.3L18.5 21 12 16.6 5.5 21l2.1-7.7L2 9h7z"/></svg>Avis</button>
+  <button data-v="o-me"><svg viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm9 4-.1-1.3 2-1.6-2-3.4-2.4 1a8 8 0 0 0-2.2-1.3L16 3h-4l-.4 2.4a8 8 0 0 0-2.2 1.3l-2.4-1-2 3.4 2 1.6L7 12l.1 1.3-2 1.6 2 3.4 2.4-1a8 8 0 0 0 2.2 1.3L12 21h4l.4-2.4a8 8 0 0 0 2.2-1.3l2.4 1 2-3.4-2-1.6z"/></svg>Moi</button>
+</nav>
+
+<script>
+"use strict";
+const SVC = "6e400001-c3c3-4c3c-8c3c-000000000c03";
+const CH_DATA = "6e400002-c3c3-4c3c-8c3c-000000000c03";
+const CH_CMD = "6e400005-c3c3-4c3c-8c3c-000000000c03";
+const CH_RESP = "6e400006-c3c3-4c3c-8c3c-000000000c03";
+const $ = id => document.getElementById(id);
+const native = window.C3Native || null;  // pont Bluetooth de l'app Android
+const enc = new TextEncoder(), dec = new TextDecoder();
+const LS = window.localStorage;
+
+let D = {};            // dernieres valeurs recues de la voiture
+let me = null;         // passager connecte
+let owner = false;
+let connected = false;
+let token = (location.hash.match(/t=([A-Z0-9]{6})/) || [])[1] || "";
+if (token) { try { sessionStorage.setItem("qrt", token); } catch (e) {} history.replaceState(null, "", location.pathname); }
+else { try { token = sessionStorage.getItem("qrt") || ""; } catch (e) {} }
+
+// ---------- utilitaires ----------
+const num = k => { const v = D[k]; if (v === undefined || v === "?") return NaN; return parseFloat(v); };
+const f = (v, d = 0) => isNaN(v) ? "--" : v.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const eur = c => (c / 100).toLocaleString("fr-FR", { style: "currency", currency: "EUR" });
+const date = e => e > 0 ? new Date(e * 1000).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function show(...ids) {
+  document.querySelectorAll("section").forEach(s => s.classList.toggle("hide", !ids.includes(s.id.slice(2))));
+  window.scrollTo(0, 0);
+}
+function setStatus(txt, ok) { $("status").textContent = txt; $("dot").classList.toggle("g", !!ok); }
+
+// ---------- transport Bluetooth (web ou app Android) ----------
+let dev = null, chCmd = null, chResp = null, queue = Promise.resolve(), cbId = 0;
+const pending = {};
+window.C3 = {  // appele par l'app Android
+  onStatus(t, ok) { setStatus(t, ok); if (ok && !connected) onConnected(); if (!ok && connected) onLost(); },
+  onData(s) { onData(s); },
+  onResp(id, s) { if (pending[id]) { pending[id](s); delete pending[id]; } }
+};
+function cmd(text) {
+  if (native) return new Promise(res => { const id = ++cbId; pending[id] = res; native.cmd(id, text); setTimeout(() => { if (pending[id]) { delete pending[id]; res("ERR|TIMEOUT"); } }, 8000); });
+  const run = async () => { await chCmd.writeValue(enc.encode(text)); return dec.decode(await chResp.readValue()); };
+  const p = queue.then(run, run);
+  queue = p.catch(() => {});
+  return p.catch(() => "ERR|BT");
+}
+async function connect() {
+  $("e-connect").textContent = "";
+  if (native) { native.connect(); return; }
+  if (!navigator.bluetooth) { $("no-bt").classList.remove("hide"); return; }
+  try {
+    dev = await navigator.bluetooth.requestDevice({ filters: [{ services: [SVC] }] });
+    dev.addEventListener("gattserverdisconnected", () => { onLost(); setTimeout(gattUp, 2500); });
+    await gattUp();
+  } catch (e) { $("e-connect").textContent = e.name === "NotFoundError" ? "Aucun boîtier choisi." : "Connexion impossible : " + e.message; setStatus("Déconnecté", false); }
+}
+async function gattUp() {
+  if (!dev || dev.gatt.connected) return;
+  try {
+    setStatus("Connexion…", false);
+    const srv = await dev.gatt.connect();
+    const s = await srv.getPrimaryService(SVC);
+    const chData = await s.getCharacteristic(CH_DATA);
+    chCmd = await s.getCharacteristic(CH_CMD);
+    chResp = await s.getCharacteristic(CH_RESP);
+    chData.addEventListener("characteristicvaluechanged", e => onData(dec.decode(e.target.value)));
+    await chData.startNotifications();
+    setStatus("Connecté", true);
+    onConnected();
+  } catch (e) { setStatus("Recherche…", false); setTimeout(gattUp, 3000); }
+}
+
+// ---------- donnees en direct ----------
+function onData(s) {
+  s.split(",").forEach(kv => { const i = kv.indexOf("="); if (i > 0) D[kv.slice(0, i)] = kv.slice(i + 1); });
+  renderDash();
+  if (me) renderPax();
+  if (owner) renderMe();
+}
+const lights = $("lights");
+for (let i = 0; i < 10; i++) lights.appendChild(document.createElement("i"));
+let flashOn = false;
+setInterval(() => { flashOn = !flashOn; if (num("r") >= 5800) renderLights(); }, 90);
+function renderLights() {
+  const r = num("r") || 0;
+  [...lights.children].forEach((el, i) => {
+    let col = i < 4 ? "#34d058" : i < 7 ? "#ffd60a" : "#e10600";
+    let on = r >= 1000 + i * 500;
+    if (r >= 5800) { on = flashOn; col = "#2f7bff"; }
+    el.style.background = on ? col : "#222228";
+    el.style.boxShadow = on ? "0 0 10px " + col : "none";
+  });
+}
+const TILES = [
+  ["EAU", "e", 0, "°C", "var(--cyan)"], ["HUILE", "o", 0, "°C", "var(--orange)"], ["BATTERIE", "b", 1, "V", "var(--green)"],
+  ["PÉDALE", "p", 0, "%", "var(--red)"], ["CONSO", "f", 1, "", "var(--yellow)"], ["AIR", "i", 0, "°C", "var(--sky)"],
+  ["TRAJET", "k", 1, "km", "#bbb"], ["ESSENCE", "c", 2, "L", "var(--yellow)"], ["V. MAX", "x", 0, "km/h", "#fff"]
+];
+$("tiles").innerHTML = TILES.map((t, i) => `<div class="t" style="--c:${t[4]}"><span>${t[0]}</span><b id="t${i}">--</b><em id="u${i}">${t[3]}</em></div>`).join("");
+function renderDash() {
+  const v = num("v"), r = num("r");
+  $("d-v").textContent = f(v);
+  $("d-r").textContent = f(r);
+  $("d-r").style.color = r >= 5500 ? "var(--red)" : "";
+  $("d-g").textContent = D.g || "-";
+  $("d-g").style.color = D.gs === "1" ? "#fff" : "#5a5a62";
+  $("d-rb").style.width = Math.min(100, (r || 0) / 65) + "%";
+  renderLights();
+  TILES.forEach((t, i) => {
+    let val = num(t[1]), unit = t[3];
+    if (t[1] === "f") { if (v > 5 && !isNaN(val)) { val = val / v * 100; unit = "L/100"; } else unit = "L/h"; }
+    $("t" + i).textContent = f(val, t[2]);
+    $("u" + i).textContent = unit;
+    let col = "";
+    if ((t[1] === "e" || t[1] === "o") && !isNaN(val)) col = val < 60 ? "var(--cyan)" : val > 108 ? "var(--red)" : "";
+    if (t[1] === "b" && !isNaN(val) && (val < 12 || val > 15)) col = "var(--red)";
+    $("t" + i).style.color = col;
+  });
+}
+
+// ---------- passager ----------
+let tab = "log";
+function setTab(t) {
+  tab = t;
+  $("tab-log").classList.toggle("on", t === "log");
+  $("tab-reg").classList.toggle("on", t === "reg");
+  $("reg-hint").classList.toggle("hide", t !== "reg" || !!token);
+  $("b-login").textContent = t === "reg" ? "Créer mon compte" : "Monter à bord";
+}
+$("tab-log").onclick = () => setTab("log");
+$("tab-reg").onclick = () => setTab("reg");
+const ERR = { BAD: "Prénom ou code incorrect.", EXISTS: "Ce prénom existe déjà : choisis « J'ai un compte ».", FULL: "La voiture a déjà 10 comptes. Demande au conducteur.",
+  FORMAT: "Prénom + code à 4 chiffres.", QR: "Scanne le QR code sur l'écran de la voiture (dernière page) pour créer un compte.", LOGIN: "Reconnecte-toi.",
+  BT: "Bluetooth perdu, réessaie.", TIMEOUT: "Pas de réponse de la voiture.", OWNER: "Code conducteur requis.", TRIP: "Trajet déjà noté." };
+const errMsg = r => ERR[r.split("|")[1]] || "Erreur : " + r;
+
+async function onConnected() {
+  connected = true;
+  await cmd("HELLO|" + Math.floor(Date.now() / 1000));
+  if (LS.getItem("ownpin") && LS.getItem("mode") === "owner") { if (await ownerLogin(LS.getItem("ownpin"), true)) return; }
+  const saved = JSON.parse(LS.getItem("me") || "null");
+  if (saved && LS.getItem("mode") !== "owner") { const r = await cmd(`LOGIN|${saved.name}|${saved.pin}`); if (r.startsWith("OK")) return enterPax(r, saved); }
+  if (!me && !owner) { show("login"); setTab(token ? "reg" : "log"); }
+}
+function onLost() { connected = false; setStatus("Boîtier perdu, recherche…", false); }
+
+$("b-login").onclick = async () => {
+  const name = $("i-name").value.trim(), pin = $("i-pin").value.trim();
+  $("e-login").textContent = "";
+  if (!name || !/^\d{4}$/.test(pin)) { $("e-login").textContent = ERR.FORMAT; return; }
+  if (/[|;,]/.test(name)) { $("e-login").textContent = "Pas de | ; , dans le prénom."; return; }
+  const r = await cmd(tab === "reg" ? `REG|${name}|${pin}|${token}` : `LOGIN|${name}|${pin}`);
+  if (!r.startsWith("OK")) { $("e-login").textContent = errMsg(r); return; }
+  LS.setItem("me", JSON.stringify({ name, pin }));
+  LS.setItem("mode", "pax");
+  enterPax(r, { name, pin });
+};
+let lastTrip = null, statusTimer = null;
+async function enterPax(r, cred) {
+  const a = r.split("|");
+  me = { id: +a[1], name: a[2], debt: +a[3], trips: +a[4], price: +a[5], fee: +a[6], km0: +a[8], fuel0: +a[9], t0: Date.now(), cred };
+  $("who").textContent = "Passager : " + me.name;
+  $("p-hello").textContent = "Salut " + me.name + " 👋";
+  show("dash", "pax");
+  renderPax();
+  const l = await cmd("LAST");
+  lastTrip = l.startsWith("TRIP") ? parseTrip(l.split("|").slice(1)) : null;
+  $("p-torate").classList.toggle("hide", !(lastTrip && !lastTrip.reviewed));
+  clearInterval(statusTimer);
+  statusTimer = setInterval(checkStatus, 10000);
+}
+async function checkStatus() {  // trajet termine par la voiture (moteur coupe) ?
+  if (!me || !connected) return;
+  const r = await cmd("STATUS");
+  if (!r.startsWith("OK")) return;
+  const a = r.split("|");
+  me.debt = +a[3];
+  if (a[7] === "0") { clearInterval(statusTimer); const l = await cmd("LAST"); if (l.startsWith("TRIP")) showSummary(parseTrip(l.split("|").slice(1))); }
+}
+function renderPax() {
+  if (!me) return;
+  const km = Math.max(0, num("k") - me.km0), l = Math.max(0, num("c") - me.fuel0), np = +(D.np || 2);
+  const price = +(D.fp || me.price), fee = +(D.ff || me.fee);
+  $("p-km").textContent = f(km, 1);
+  $("p-l").textContent = f(l, 2);
+  $("p-min").textContent = Math.floor((Date.now() - me.t0) / 60000);
+  $("p-eur").textContent = eur(Math.round((l * price / np + fee) * 100));
+  $("p-np").textContent = np + " à bord";
+  $("p-debt").textContent = me.debt > 0 ? "Déjà dû au conducteur : " + eur(me.debt) : "";
+}
+$("b-end").onclick = async () => {
+  if (!confirm("Terminer ton trajet maintenant ?")) return;
+  const r = await cmd("END");
+  if (r.startsWith("TRIP")) showSummary(parseTrip(r.split("|").slice(1)));
+  else alert("Trajet trop court (moins de 300 m) : rien à payer.");
+};
+$("b-logout").onclick = async () => { await cmd("LOGOUT"); me = null; LS.removeItem("me"); clearInterval(statusTimer); show("login"); };
+$("b-torate").onclick = () => showSummary(lastTrip);
+function parseTrip(a) {
+  return { idx: +a[0], pax: +a[1], km: a[2] / 10, min: +a[3], liters: +a[4], vmax: +a[5], cents: +a[6], persons: +a[7], paid: a[8] === "1", reviewed: a[9] === "1", epoch: +a[10] };
+}
+const QS = [["confort", "Confort"], ["securite", "Sécurité"], ["ambiance", "Ambiance / musique"], ["ponctu", "Ponctualité"]];
+let notes = [5, 5, 5, 5], sumTrip = null;
+function showSummary(t) {
+  sumTrip = t;
+  const vmoy = t.min > 0 ? t.km / (t.min / 60) : NaN;
+  $("s-grid").innerHTML = [["DISTANCE", f(t.km, 1), "km"], ["DURÉE", t.min, "min"], ["ESSENCE", f(t.liters, 2), "L"],
+    ["V. MOY", f(vmoy), "km/h"], ["V. MAX", t.vmax, "km/h"], ["CONSO", t.km > 0.5 ? f(t.liters / t.km * 100, 1) : "--", "L/100"]]
+    .map(x => `<div class="t" style="--c:#bbb"><span>${x[0]}</span><b>${x[1]}</b><em>${x[2]}</em></div>`).join("");
+  $("s-eur").textContent = eur(t.cents);
+  $("s-detail").textContent = `Essence partagée entre ${t.persons} personnes` + (me && me.fee ? ` + forfait ${eur(me.fee * 100)}` : "") + (t.epoch ? " · " + date(t.epoch) : "");
+  $("s-pay").textContent = me && me.debt > 0 ? `💶 À payer au conducteur : ${eur(me.debt)} au total` : "💶 À payer au conducteur";
+  notes = [5, 5, 5, 5];
+  $("s-qs").innerHTML = QS.map((q, i) => `<div class="q"><span>${q[1]}</span><div class="stars" data-q="${i}">${[1, 2, 3, 4, 5].map(n => `<button data-n="${n}" class="on">★</button>`).join("")}</div></div>`).join("");
+  document.querySelectorAll("#s-qs .stars").forEach(st => st.onclick = e => {
+    const n = +e.target.dataset.n; if (!n) return;
+    notes[+st.dataset.q] = n;
+    [...st.children].forEach(b => b.classList.toggle("on", +b.dataset.n <= n));
+  });
+  $("s-review").classList.toggle("hide", t.reviewed);
+  $("s-thanks").classList.toggle("hide", !t.reviewed);
+  show("sum");
+}
+$("b-review").onclick = async () => {
+  const txt = $("s-txt").value.replace(/[|;\n\r]/g, " ").trim().slice(0, 60);
+  const r = await cmd(`REVIEW|${sumTrip.idx}|${notes.join("|")}|${txt}`);
+  if (r !== "OK") { $("e-review").textContent = errMsg(r); return; }
+  sumTrip.reviewed = true;
+  if (lastTrip && lastTrip.idx === sumTrip.idx) lastTrip.reviewed = true;
+  $("s-review").classList.add("hide");
+  $("s-thanks").classList.remove("hide");
+  $("p-torate").classList.add("hide");
+};
+$("b-again").onclick = async () => {
+  if (!me) return show("login");
+  const r = await cmd(`LOGIN|${me.cred.name}|${me.cred.pin}`);
+  if (r.startsWith("OK")) enterPax(r, me.cred); else show("login");
+};
+
+// ---------- conducteur ----------
+let hasOwner = true;
+$("b-owner").onclick = async () => {
+  const r = await cmd("HELLO|" + Math.floor(Date.now() / 1000));
+  hasOwner = r.split("|")[1] === "1";
+  $("own-title").textContent = hasOwner ? "Code conducteur" : "Choisis ton code conducteur";
+  $("own-hint").textContent = hasOwner ? "Seul le conducteur voit les avis et les sommes dues." : "4 chiffres, à garder pour toi : il protège les avis et les dettes.";
+  show("ownerlogin");
+};
+$("b-own-back").onclick = () => show("login");
+$("b-own").onclick = async () => {
+  const pin = $("i-own").value.trim();
+  if (!/^\d{4}$/.test(pin)) { $("e-own").textContent = ERR.FORMAT; return; }
+  if (!hasOwner) { const r = await cmd("OWNERSET|" + pin); if (r !== "OK") { $("e-own").textContent = errMsg(r); return; } }
+  if (!(await ownerLogin(pin, false))) $("e-own").textContent = ERR.BAD;
+};
+async function ownerLogin(pin, silent) {
+  const r = await cmd("OWNER|" + pin);
+  if (!r.startsWith("OK")) { if (silent) LS.removeItem("ownpin"); return false; }
+  const a = r.split("|");
+  owner = true;
+  LS.setItem("ownpin", pin);
+  LS.setItem("mode", "owner");
+  $("i-price").value = a[1];
+  $("i-fee").value = a[2];
+  $("who").textContent = "Mode conducteur";
+  $("nav-o").classList.remove("hide");
+  oView("dash");
+  return true;
+}
+document.querySelectorAll("#nav-o button").forEach(b => b.onclick = () => oView(b.dataset.v));
+function oView(v) {
+  document.querySelectorAll("#nav-o button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  show(v);
+  if (v === "o-pax") loadPax();
+  if (v === "o-trips") { tripPage = 0; $("o-trips").innerHTML = ""; loadTrips(); }
+  if (v === "o-rev") { revPage = 0; $("o-rev").innerHTML = ""; revAll = []; loadRev(); }
+  if (v === "o-me") renderMe();
+}
+let paxNames = {};
+async function loadPaxNames() {
+  const r = await cmd("PAXLIST");
+  const list = r.split(";").slice(1).filter(Boolean).map(l => l.split("|"));
+  paxNames = {};
+  list.forEach(p => paxNames[p[0]] = p[1]);
+  return list;
+}
+async function loadPax() {
+  const list = await loadPaxNames();
+  const total = list.reduce((s, p) => s + Math.max(0, +p[2]), 0);
+  $("o-pax").innerHTML = (list.length ? `<p class="muted">Total qu'on te doit : <b style="color:var(--yellow)">${eur(total)}</b></p>` : `<p class="muted">Aucun passager. Ils scannent le QR code sur l'écran (dernière page).</p>`) +
+    list.map(p => `<div class="row"><div><b>${esc(p[1])}</b> ${p[4] === "1" ? '<span style="color:var(--green)">● connecté</span>' : ""} ${p[5] === "1" ? '<span class="muted">· à bord</span>' : ""}
+      <div class="muted">${p[3]} trajet(s)</div></div>
+      <div style="text-align:right"><b style="color:${+p[2] > 0 ? "var(--yellow)" : "var(--green)"}">${+p[2] > 0 ? eur(+p[2]) : "à jour"}</b><br>
+      ${+p[2] > 0 ? `<button class="btn small ok" data-paid="${p[0]}">Tout réglé</button>` : ""}
+      <button class="btn small sec" data-pin="${p[0]}">Code</button><button class="btn small sec" data-del="${p[0]}">✕</button></div></div>`).join("");
+  $("o-pax").querySelectorAll("[data-paid]").forEach(b => b.onclick = async () => { if (confirm(`${paxNames[b.dataset.paid]} t'a tout payé ?`)) { await cmd("PAIDALL|" + b.dataset.paid); loadPax(); } });
+  $("o-pax").querySelectorAll("[data-pin]").forEach(b => b.onclick = async () => { const p = prompt(`Nouveau code (4 chiffres) pour ${paxNames[b.dataset.pin]} :`); if (p && /^\d{4}$/.test(p)) { await cmd(`NEWPIN|${b.dataset.pin}|${p}`); alert("Code changé."); } });
+  $("o-pax").querySelectorAll("[data-del]").forEach(b => b.onclick = async () => { if (confirm(`Supprimer le compte de ${paxNames[b.dataset.del]} et ses trajets ?`)) { await cmd("DELPAX|" + b.dataset.del); loadPax(); } });
+}
+let tripPage = 0;
+async function loadTrips() {
+  if (tripPage === 0) await loadPaxNames();
+  const r = await cmd("TRIPS|" + tripPage);
+  const parts = r.split(";"), total = +parts[0].split("|")[1];
+  const trips = parts.slice(1).filter(Boolean).map(l => parseTrip(l.split("|")));
+  if (!total) $("o-trips").innerHTML = '<p class="muted">Aucun trajet pour l\'instant.</p>';
+  $("o-trips").insertAdjacentHTML("beforeend", trips.map(t => `<div class="row"><div><b>${esc(paxNames[t.pax] || "?")}</b> <span class="muted">${date(t.epoch)}</span>
+    <div class="muted">${f(t.km, 1)} km · ${t.min} min · ${f(t.liters, 2)} L · ${t.persons} pers. ${t.reviewed ? "· ★ noté" : ""}</div></div>
+    <div style="text-align:right"><b>${eur(t.cents)}</b><br>${t.paid ? '<span style="color:var(--green)">✓ payé</span>' : `<button class="btn small ok" data-tp="${t.idx}">Payé</button>`}</div></div>`).join(""));
+  $("o-trips").querySelectorAll("[data-tp]").forEach(b => b.onclick = async () => { const r = await cmd("PAID|" + b.dataset.tp); if (r === "OK") { b.outerHTML = '<span style="color:var(--green)">✓ payé</span>'; } });
+  $("b-more-trips").classList.toggle("hide", (tripPage + 1) * 6 >= total);
+}
+$("b-more-trips").onclick = () => { tripPage++; loadTrips(); };
+let revPage = 0, revAll = [];
+async function loadRev() {
+  if (revPage === 0) await loadPaxNames();
+  const r = await cmd("REVIEWS|" + revPage);
+  const parts = r.split(";"), total = +parts[0].split("|")[1];
+  const revs = parts.slice(1).filter(Boolean).map(l => { const a = l.split("|"); return { pax: a[0], q: a.slice(1, 5).map(Number), epoch: +a[5], txt: a.slice(6).join("|") }; });
+  revAll = revAll.concat(revs);
+  if (revAll.length) {
+    const avg = i => revAll.reduce((s, v) => s + v.q[i], 0) / revAll.length;
+    $("o-avg").innerHTML = QS.map((q, i) => `<div class="q"><span>${q[1]}</span><b style="color:var(--yellow)">${"★".repeat(Math.round(avg(i)))}<span style="color:#3a3a42">${"★".repeat(5 - Math.round(avg(i)))}</span> ${f(avg(i), 1)}</b></div>`).join("") + `<p class="muted">Moyenne sur ${revAll.length} avis</p>`;
+  } else $("o-avg").innerHTML = '<p class="muted">Pas encore d\'avis.</p>';
+  $("o-rev").insertAdjacentHTML("beforeend", revs.map(v => `<div class="row" style="display:block"><b>${esc(paxNames[v.pax] || "?")}</b> <span class="muted">${date(v.epoch)}</span>
+    <div class="muted">${QS.map((q, i) => q[1].split(" ")[0] + " " + "★".repeat(v.q[i])).join(" · ")}</div>${v.txt ? `<div>« ${esc(v.txt)} »</div>` : ""}</div>`).join(""));
+  $("b-more-rev").classList.toggle("hide", (revPage + 1) * 4 >= total);
+}
+$("b-more-rev").onclick = () => { revPage++; loadRev(); };
+function renderMe() {
+  if (!owner) return;
+  const g = +(D.sg ?? 255);
+  const none = g === 255 || isNaN(g);
+  const col = v => v >= 80 ? "var(--green)" : v >= 55 ? "var(--yellow)" : "var(--red)";
+  $("m-score").textContent = none ? "--" : g;
+  $("m-score").style.color = none ? "" : col(g);
+  $("m-what").innerHTML = (D.sc === "1" ? "Trajet en cours" : "Dernier trajet") + "<br>" + (none ? "" : "★".repeat(Math.round(g / 20)));
+  $("m-bars").innerHTML = [["Douceur", "sd"], ["Économie", "se"], ["Moteur", "sm"]].map(([l, k]) => { const v = +(D[k] || 0);
+    return `<div style="margin:8px 0"><div class="q" style="padding:0"><span>${l}</span><b>${none ? "--" : v}</b></div><div class="bar"><div style="width:${none ? 0 : v}%;background:${col(v)}"></div></div></div>`; }).join("");
+  $("m-detail").textContent = none ? "Roule au moins 2 minutes pour avoir une note." :
+    `${f(+D.sk, 1)} km · ${Math.round(+D.st / 60)} min · ${+D.sl > 0 ? f(+D.sl, 1) + " L/100" : "-- L/100"} · ${D.na} accél. fortes · ${D.nb} freinages forts`;
+}
+$("b-price").onclick = async () => {
+  const p = parseFloat($("i-price").value.replace(",", ".")), fe = parseFloat(($("i-fee").value || "0").replace(",", "."));
+  const r = await cmd(`PRICE|${p.toFixed(2)}|${fe.toFixed(2)}`);
+  $("e-price").textContent = r === "OK" ? "✓ Enregistré" : errMsg(r);
+};
+$("b-own-out").onclick = () => { owner = false; LS.removeItem("ownpin"); LS.setItem("mode", "pax"); $("nav-o").classList.add("hide"); $("who").textContent = "Covoiturage & tableau de bord"; cmd("LOGOUT"); show("login"); };
+
+// ---------- demarrage ----------
+$("b-connect").onclick = connect;
+if (!native && /Android/i.test(navigator.userAgent)) {
+  $("get-app").classList.remove("hide");
+  $("open-app").href = "intent://open" + (token ? "?t=" + token : "") + "#Intent;scheme=c3sport;package=com.c3gauge;S.browser_fallback_url=" + encodeURIComponent(location.origin + location.pathname + "C3Sport.apk") + ";end";
+}
+if (!native && !navigator.bluetooth) $("no-bt").classList.remove("hide");
+if (native) { $("b-connect").textContent = "Rechercher la voiture"; connect(); }
+show("connect");
+</script>
+</body>
+</html>
