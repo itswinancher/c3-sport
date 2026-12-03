@@ -6,7 +6,13 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0b0b0d">
-<title>C3 Sport</title>
+<title>C3 Sport · Winancher</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 :root{--bg:#0b0b0d;--tile:#17171b;--line:#26262c;--red:#e10600;--grey:#8a8a93;--txt:#f2f2f4;--cyan:#2ed3f0;--orange:#ff9800;--green:#34d058;--yellow:#ffd60a;--sky:#7fb8ff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -43,7 +49,7 @@ label{color:var(--grey);font-size:13px}
 .gear{font-size:96px;font-weight:900;line-height:1}
 .unit{color:var(--grey);font-size:13px}
 .rpmbar{height:12px;border-radius:6px;background:#222228;overflow:hidden;margin:10px 0 2px;position:relative}
-.rpmbar div{height:100%;background:linear-gradient(90deg,#fff,var(--red));width:0;transition:width .25s}
+.rpmbar div{height:100%;background:linear-gradient(90deg,#fff,var(--red));width:0;transition:width .15s linear}
 .rpmbar:after{content:"";position:absolute;left:84.6%;top:0;bottom:0;right:0;background:rgba(225,6,0,.25)}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
 .t{background:var(--tile);border-radius:12px;padding:9px 10px;border-left:4px solid var(--c,#888)}
@@ -64,6 +70,16 @@ nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#111114;borde
 nav button{flex:1;background:none;border:0;color:var(--grey);padding:10px 0 12px;font-size:11px}
 nav button svg{display:block;margin:0 auto 3px;width:22px;height:22px;fill:currentColor}
 nav button.on{color:var(--red)}
+.linkb{background:none;border:0;color:var(--grey);font-size:14px;padding:4px}
+.qz-title{font-size:21px;font-weight:700;margin:4px 0 2px}
+.qz-stars{display:flex;justify-content:center;gap:6px;margin:18px 0 6px}
+.qz-stars button{background:none;border:0;font-size:46px;line-height:1;color:#34343c;cursor:pointer;transition:transform .1s,color .1s;padding:0}
+.qz-stars button.on{color:var(--yellow)}
+.qz-stars button:active{transform:scale(1.2)}
+.qz-lbl{text-align:center;color:var(--grey);min-height:22px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chips button{border:1px solid #3a3a42;background:#1d1d23;color:#ddd;border-radius:20px;padding:8px 12px;font-size:14px}
+.chips button.on{border-color:var(--red);color:#fff}
 .banner{background:#1d1d23;border:1px solid #33333b;border-radius:12px;padding:12px;margin:8px 0}
 </style>
 </head>
@@ -71,7 +87,7 @@ nav button.on{color:var(--red)}
 <div class="wrap">
   <div class="brand">
     <svg viewBox="0 0 108 108"><rect width="108" height="108" rx="22" fill="#151518"/><path fill="#e10600" d="M30 52 54 36l24 16v8L54 44 30 60z"/><path fill="#e10600" d="M30 66 54 50l24 16v8L54 58 30 74z"/></svg>
-    <div><b>C3 SPORT</b><small id="who">Covoiturage &amp; tableau de bord</small></div>
+    <div><b>C3 SPORT</b><small id="who">La voiture de Winancher</small></div>
     <div style="flex:1"></div>
     <div class="status"><div class="dot" id="dot"></div><span id="status">Déconnecté</span></div>
   </div>
@@ -79,9 +95,10 @@ nav button.on{color:var(--red)}
   <!-- 1. connexion au boitier -->
   <section id="v-connect">
     <div class="card">
-      <h2>Bienvenue à bord</h2>
+      <h2>Bienvenue dans la F1 de Winancher</h2>
       <p class="muted">Approche-toi de la voiture (Bluetooth activé) puis touche le bouton. La musique en Bluetooth continue de marcher.</p>
       <button class="btn" id="b-connect">Se connecter à la voiture</button>
+      <button class="btn sec hide" id="b-install">📲 Installer l'app C3 Sport</button>
       <div class="err" id="e-connect"></div>
     </div>
     <div class="banner hide" id="get-app">
@@ -99,25 +116,14 @@ nav button.on{color:var(--red)}
   <!-- 2. compte passager -->
   <section id="v-login" class="hide">
     <div class="card">
-      <div class="tabs"><button id="tab-log" class="on">J'ai un compte</button><button id="tab-reg">Créer un compte</button></div>
-      <label>Prénom</label><input id="i-name" maxlength="15" autocomplete="given-name">
-      <label>Code secret (4 chiffres)</label><input id="i-pin" inputmode="numeric" pattern="[0-9]*" maxlength="4" type="password" autocomplete="off">
+      <div class="tabs"><button id="tab-log" class="on">Passager</button><button id="tab-reg">Nouveau</button><button id="tab-own">Winancher</button></div>
+      <p class="muted hide" id="own-hint"></p>
+      <div id="name-box"><label>Prénom</label><input id="i-name" maxlength="15" autocomplete="given-name"></div>
+      <label id="pin-lbl">Code secret (4 chiffres)</label><input id="i-pin" inputmode="numeric" pattern="[0-9]*" maxlength="4" type="password" autocomplete="off">
+      <div id="setup-box" class="hide"><label>Code affiché en jaune sur l'écran de la voiture (dernière page)</label><input id="i-setup" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"></div>
       <p class="muted hide" id="reg-hint">Pour créer un compte, scanne le QR code affiché sur l'écran de la voiture (dernière page).</p>
       <button class="btn" id="b-login">Monter à bord</button>
       <div class="err" id="e-login"></div>
-    </div>
-    <button class="btn sec" id="b-owner">Je suis le conducteur</button>
-  </section>
-
-  <!-- 3. conducteur : code -->
-  <section id="v-ownerlogin" class="hide">
-    <div class="card">
-      <h2 id="own-title">Code conducteur</h2>
-      <p class="muted" id="own-hint">Seul le conducteur voit les avis et les sommes dues.</p>
-      <input id="i-own" inputmode="numeric" pattern="[0-9]*" maxlength="4" type="password" autocomplete="off">
-      <button class="btn" id="b-own">Entrer</button>
-      <button class="btn sec" id="b-own-back">Retour</button>
-      <div class="err" id="e-own"></div>
     </div>
   </section>
 
@@ -142,11 +148,24 @@ nav button.on{color:var(--red)}
         <div class="t" style="--c:#bbb"><span>DURÉE</span><b id="p-min">0</b><em>min</em></div>
         <div class="t" style="--c:var(--yellow)"><span>ESSENCE</span><b id="p-l">0,00</b><em>L</em></div>
       </div>
-      <p class="muted" style="margin:12px 0 0">Ta participation pour l'instant</p>
+      <div class="banner" id="p-wait">🚗 Ton trajet démarrera tout seul quand la voiture roulera.</div>
+      <p class="muted" style="margin:12px 0 0" id="p-eurlbl">Ta participation pour l'instant</p>
       <div class="money" id="p-eur">0,00 €</div>
       <p class="muted" id="p-debt"></p>
       <div class="banner hide" id="p-torate"><b>Tu as un trajet à noter</b><button class="btn sec" id="b-torate">Donner mon avis</button></div>
       <button class="btn" id="b-end">J'arrive : fin de mon trajet</button>
+    </div>
+  </section>
+
+  <!-- passager : historique et compte -->
+  <section id="v-p-hist" class="hide"><div class="card"><h3>Mes trajets</h3><div id="h-list"></div></div></section>
+  <section id="v-p-acc" class="hide">
+    <div class="card">
+      <h3 id="a-name"></h3>
+      <div class="row"><span>À payer à Winancher</span><b id="a-debt" style="color:var(--yellow)"></b></div>
+      <div class="row"><span>Trajets faits</span><b id="a-trips"></b></div>
+      <div class="row"><span>Prix du litre</span><b id="a-price"></b></div>
+      <p class="muted">Ton compte et tes trajets sont gardés dans la voiture de Winancher, pas sur internet. Tes avis ne sont lus que par lui.</p>
       <button class="btn sec" id="b-logout">Me déconnecter</button>
     </div>
   </section>
@@ -162,14 +181,13 @@ nav button.on{color:var(--red)}
       <p><b id="s-pay"></b></p>
     </div>
     <div class="card" id="s-review">
-      <h3>Comment s'est passé le trajet ?</h3>
-      <div id="s-qs"></div>
-      <input id="s-txt" maxlength="60" placeholder="Un petit mot (facultatif)">
-      <button class="btn" id="b-review">Envoyer mon avis</button>
+      <div class="q" style="padding:0"><span class="muted" id="qz-step">Ton avis · 1/5</span><button class="linkb" id="qz-back">← Précédent</button></div>
+      <div class="bar"><div id="qz-prog" style="width:0;background:var(--red);transition:width .3s"></div></div>
+      <div id="qz-body" style="min-height:190px;padding-top:14px"></div>
       <div class="err" id="e-review"></div>
     </div>
-    <div class="card hide" id="s-thanks"><h3>Merci pour ton avis ! 🙏</h3><p class="muted">Seul le conducteur peut le lire.</p></div>
-    <button class="btn sec" id="b-again">Nouveau trajet</button>
+    <div class="card hide" id="s-thanks"><h3>Merci pour ton avis ! 🙏</h3><p class="muted">Seul Winancher peut le lire.</p></div>
+    <button class="btn sec" id="b-again">Retour au tableau de bord</button>
   </section>
 
   <!-- 6. conducteur -->
@@ -194,6 +212,11 @@ nav button.on{color:var(--red)}
   </section>
 </div>
 
+<nav id="nav-p" class="hide">
+  <button data-p="trip" class="on"><svg viewBox="0 0 24 24"><path d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11v7a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-1H8v1a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1zm2.2-1h9.6l-1-3H8.2zM7.5 15a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm9 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/></svg>Trajet</button>
+  <button data-p="hist"><svg viewBox="0 0 24 24"><path d="M13 3a9 9 0 0 0-9 9H1l4 4 4-4H6a7 7 0 1 1 2 4.9l-1.4 1.4A9 9 0 1 0 13 3zm-1 5v5l4.3 2.5.7-1.2-3.5-2.1V8z"/></svg>Historique</button>
+  <button data-p="acc"><svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-3.3 0-10 1.7-10 5v3h20v-3c0-3.3-6.7-5-10-5z"/></svg>Compte</button>
+</nav>
 <nav id="nav-o" class="hide">
   <button data-v="dash" class="on"><svg viewBox="0 0 24 24"><path d="M12 4a10 10 0 0 0-10 10h2a8 8 0 0 1 16 0h2A10 10 0 0 0 12 4zm1 10.3V8h-2v6.3a2 2 0 1 0 2 0z"/></svg>Tableau</button>
   <button data-v="o-pax"><svg viewBox="0 0 24 24"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM9 13c-3.3 0-7 1.6-7 4v3h14v-3c0-2.4-3.7-4-7-4zm8 0c-.5 0-1 0-1.5.1 1.5 1 2.5 2.3 2.5 3.9v3h5v-3c0-2.2-3.4-4-6-4z"/></svg>Passagers</button>
@@ -218,8 +241,8 @@ let me = null;         // passager connecte
 let owner = false;
 let connected = false;
 let token = (location.hash.match(/t=([A-Z0-9]{6})/) || [])[1] || "";
-if (token) { try { sessionStorage.setItem("qrt", token); } catch (e) {} history.replaceState(null, "", location.pathname); }
-else { try { token = sessionStorage.getItem("qrt") || ""; } catch (e) {} }
+if (token) { LS.setItem("qrt", JSON.stringify({ t: token, at: Date.now() })); history.replaceState(null, "", location.pathname); }
+else { const q = JSON.parse(LS.getItem("qrt") || "null"); if (q && Date.now() - q.at < 14 * 60000) token = q.t; }
 
 // ---------- utilitaires ----------
 const num = k => { const v = D[k]; if (v === undefined || v === "?") return NaN; return parseFloat(v); };
@@ -257,6 +280,23 @@ async function connect() {
     dev.addEventListener("gattserverdisconnected", () => { onLost(); setTimeout(gattUp, 2500); });
     await gattUp();
   } catch (e) { $("e-connect").textContent = e.name === "NotFoundError" ? "Aucun boîtier choisi." : "Connexion impossible : " + e.message; setStatus("Déconnecté", false); }
+}
+async function autoReconnect() {
+  if (native || !navigator.bluetooth || !navigator.bluetooth.getDevices) return;
+  try {
+    const list = await navigator.bluetooth.getDevices();
+    if (!list.length) return;
+    dev = list[0];
+    dev.addEventListener("gattserverdisconnected", () => { onLost(); setTimeout(gattUp, 2500); });
+    setStatus("Reconnexion…", false);
+    $("b-connect").textContent = "Reconnexion en cours…";
+    if (dev.watchAdvertisements) {
+      const ac = new AbortController();
+      dev.addEventListener("advertisementreceived", () => { ac.abort(); gattUp(); }, { once: true });
+      try { await dev.watchAdvertisements({ signal: ac.signal }); } catch (e) { gattUp(); }
+      setTimeout(() => { if (!connected) gattUp(); }, 4000);
+    } else gattUp();
+  } catch (e) {}
 }
 async function gattUp() {
   if (!dev || dev.gatt.connected) return;
@@ -324,33 +364,51 @@ function renderDash() {
 
 // ---------- passager ----------
 let tab = "log";
+let hasOwner = true;
 function setTab(t) {
   tab = t;
-  $("tab-log").classList.toggle("on", t === "log");
-  $("tab-reg").classList.toggle("on", t === "reg");
+  ["log", "reg", "own"].forEach(k => $("tab-" + k).classList.toggle("on", t === k));
   $("reg-hint").classList.toggle("hide", t !== "reg" || !!token);
-  $("b-login").textContent = t === "reg" ? "Créer mon compte" : "Monter à bord";
+  $("name-box").classList.toggle("hide", t === "own");
+  $("setup-box").classList.toggle("hide", t !== "own" || hasOwner);
+  $("own-hint").classList.toggle("hide", t !== "own");
+  $("own-hint").textContent = hasOwner ? "Seul le conducteur voit les avis et les sommes dues." : "Première fois : choisis TON code conducteur (4 chiffres, garde-le pour toi). Il protège les avis et les dettes.";
+  $("pin-lbl").textContent = t === "own" ? (hasOwner ? "Code conducteur" : "Choisis ton code conducteur") : "Code secret (4 chiffres)";
+  $("b-login").textContent = t === "reg" ? "Créer mon compte" : t === "own" ? (hasOwner ? "Entrer" : "Créer mon code conducteur") : "Monter à bord";
+  $("e-login").textContent = "";
 }
 $("tab-log").onclick = () => setTab("log");
 $("tab-reg").onclick = () => setTab("reg");
-const ERR = { BAD: "Prénom ou code incorrect.", EXISTS: "Ce prénom existe déjà : choisis « J'ai un compte ».", FULL: "La voiture a déjà 10 comptes. Demande au conducteur.",
-  FORMAT: "Prénom + code à 4 chiffres.", QR: "Scanne le QR code sur l'écran de la voiture (dernière page) pour créer un compte.", LOGIN: "Reconnecte-toi.",
+$("tab-own").onclick = async () => { const r = await cmd("HELLO|" + Math.floor(Date.now() / 1000)); if (r.startsWith("OK")) hasOwner = r.split("|")[1] === "1"; setTab("own"); };
+const ERR = { BAD: "Prénom ou code incorrect.", EXISTS: "Ce prénom existe déjà : choisis « J'ai un compte ».", FULL: "La voiture a déjà 10 comptes. Demande à Winancher.",
+  FORMAT: "Prénom + code à 4 chiffres.", SETUP: "Code de l'écran incorrect (page PASSAGERS, en jaune).", SET: "Le conducteur a déjà son code.", QR: "Scanne le QR code sur l'écran de la voiture (dernière page) pour créer un compte.", LOGIN: "Reconnecte-toi.",
   BT: "Bluetooth perdu, réessaie.", TIMEOUT: "Pas de réponse de la voiture.", OWNER: "Code conducteur requis.", TRIP: "Trajet déjà noté." };
 const errMsg = r => ERR[r.split("|")[1]] || "Erreur : " + r;
 
 async function onConnected() {
   connected = true;
-  await cmd("HELLO|" + Math.floor(Date.now() / 1000));
+  const h = await cmd("HELLO|" + Math.floor(Date.now() / 1000));
+  if (h.startsWith("OK")) hasOwner = h.split("|")[1] === "1";
   if (LS.getItem("ownpin") && LS.getItem("mode") === "owner") { if (await ownerLogin(LS.getItem("ownpin"), true)) return; }
   const saved = JSON.parse(LS.getItem("me") || "null");
   if (saved && LS.getItem("mode") !== "owner") { const r = await cmd(`LOGIN|${saved.name}|${saved.pin}`); if (r.startsWith("OK")) return enterPax(r, saved); }
-  if (!me && !owner) { show("login"); setTab(token ? "reg" : "log"); }
+  if (!me && !owner) { show("login"); setTab(!hasOwner ? "own" : token ? "reg" : "log"); }
 }
 function onLost() { connected = false; setStatus("Boîtier perdu, recherche…", false); }
 
 $("b-login").onclick = async () => {
   const name = $("i-name").value.trim(), pin = $("i-pin").value.trim();
   $("e-login").textContent = "";
+  if (tab === "own") {
+    if (!/^\d{4}$/.test(pin)) { $("e-login").textContent = "Code à 4 chiffres."; return; }
+    if (!hasOwner) {
+      const r = await cmd(`OWNERSET|${pin}|${$("i-setup").value.trim()}`);
+      if (r !== "OK") { $("e-login").textContent = errMsg(r); return; }
+      hasOwner = true;
+    }
+    if (!(await ownerLogin(pin, false))) $("e-login").textContent = "Code conducteur incorrect.";
+    return;
+  }
   if (!name || !/^\d{4}$/.test(pin)) { $("e-login").textContent = ERR.FORMAT; return; }
   if (/[|;,]/.test(name)) { $("e-login").textContent = "Pas de | ; , dans le prénom."; return; }
   const r = await cmd(tab === "reg" ? `REG|${name}|${pin}|${token}` : `LOGIN|${name}|${pin}`);
@@ -362,101 +420,178 @@ $("b-login").onclick = async () => {
 let lastTrip = null, statusTimer = null;
 async function enterPax(r, cred) {
   const a = r.split("|");
-  me = { id: +a[1], name: a[2], debt: +a[3], trips: +a[4], price: +a[5], fee: +a[6], km0: +a[8], fuel0: +a[9], t0: Date.now(), cred };
+  me = { id: +a[1], name: a[2], debt: +a[3], trips: +a[4], price: +a[5], fee: +a[6], cred };
+  sessFrom(a);
   $("who").textContent = "Passager : " + me.name;
   $("p-hello").textContent = "Salut " + me.name + " 👋";
-  show("dash", "pax");
+  $("nav-p").classList.remove("hide");
+  pView("trip");
   renderPax();
   const l = await cmd("LAST");
   lastTrip = l.startsWith("TRIP") ? parseTrip(l.split("|").slice(1)) : null;
+  await flushQueued();
+  if (lastTrip && LS.getItem("queuedReview") === null && JSON.parse(LS.getItem("pending") || "null")?.trip.idx !== lastTrip.idx && lastTrip.reviewed) LS.removeItem("pending");
   $("p-torate").classList.toggle("hide", !(lastTrip && !lastTrip.reviewed));
+  const pend = JSON.parse(LS.getItem("pending") || "null");
+  if (pend && lastTrip && pend.trip.idx === lastTrip.idx && !lastTrip.reviewed) showSummary(lastTrip, pend);
   clearInterval(statusTimer);
-  statusTimer = setInterval(checkStatus, 10000);
+  statusTimer = setInterval(checkStatus, 3000);
+}
+function sessFrom(a) {  // etat du trajet envoye par la voiture
+  me.on = a[7] === "1";
+  me.km0 = +a[8]; me.fuel0 = +a[9];
+  me.t0 = Date.now() - (+a[10] || 0) * 1000;
+  renderPax();
 }
 async function checkStatus() {  // trajet termine par la voiture (moteur coupe) ?
   if (!me || !connected) return;
   const r = await cmd("STATUS");
   if (!r.startsWith("OK")) return;
   const a = r.split("|");
+  const wasOn = me.on;
   me.debt = +a[3];
-  if (a[7] === "0") { clearInterval(statusTimer); const l = await cmd("LAST"); if (l.startsWith("TRIP")) showSummary(parseTrip(l.split("|").slice(1))); }
+  sessFrom(a);
+  if (wasOn && !me.on) { const l = await cmd("LAST"); if (l.startsWith("TRIP")) { lastTrip = parseTrip(l.split("|").slice(1)); showSummary(lastTrip); } }  // voiture arretee
 }
 function renderPax() {
   if (!me) return;
   const km = Math.max(0, num("k") - me.km0), l = Math.max(0, num("c") - me.fuel0), np = +(D.np || 2);
   const price = +(D.fp || me.price), fee = +(D.ff || me.fee);
-  $("p-km").textContent = f(km, 1);
-  $("p-l").textContent = f(l, 2);
-  $("p-min").textContent = Math.floor((Date.now() - me.t0) / 60000);
+  ["p-eurlbl", "p-eur", "b-end"].forEach(id => $(id).classList.toggle("hide", !me.on));
+  $("p-wait").classList.toggle("hide", !!me.on);
+  $("p-km").textContent = f(me.on ? km : 0, 1);
+  $("p-l").textContent = f(me.on ? l : 0, 2);
+  $("p-min").textContent = me.on ? Math.floor((Date.now() - me.t0) / 60000) : 0;
   $("p-eur").textContent = eur(Math.round((l * price / np + fee) * 100));
   $("p-np").textContent = np + " à bord";
-  $("p-debt").textContent = me.debt > 0 ? "Déjà dû au conducteur : " + eur(me.debt) : "";
+  $("p-debt").textContent = me.debt > 0 ? "Déjà dû à Winancher : " + eur(me.debt) : "";
 }
 $("b-end").onclick = async () => {
   if (!confirm("Terminer ton trajet maintenant ?")) return;
   const r = await cmd("END");
+  me.on = false;
+  renderPax();
   if (r.startsWith("TRIP")) showSummary(parseTrip(r.split("|").slice(1)));
-  else alert("Trajet trop court (moins de 300 m) : rien à payer.");
+  else { alert("Trajet terminé : la voiture n'a pas roulé, rien à payer."); show("sum"); $("s-grid").innerHTML = ""; $("s-eur").textContent = eur(0); $("s-detail").textContent = "0 km"; $("s-pay").textContent = ""; $("s-review").classList.add("hide"); $("s-thanks").classList.add("hide"); }
 };
-$("b-logout").onclick = async () => { await cmd("LOGOUT"); me = null; LS.removeItem("me"); clearInterval(statusTimer); show("login"); };
+document.querySelectorAll("#nav-p button").forEach(b => b.onclick = () => pView(b.dataset.p));
+function pView(v) {
+  document.querySelectorAll("#nav-p button").forEach(b => b.classList.toggle("on", b.dataset.p === v));
+  if (v === "trip") show("dash", "pax");
+  if (v === "hist") { show("p-hist"); loadHist(); }
+  if (v === "acc") {
+    show("p-acc");
+    $("a-name").textContent = me.name;
+    $("a-debt").textContent = me.debt > 0 ? eur(me.debt) : "rien 👍";
+    $("a-trips").textContent = me.trips;
+    $("a-price").textContent = eur(Math.round(+(D.fp || me.price) * 100)) + " / L";
+  }
+}
+async function loadHist() {
+  $("h-list").innerHTML = '<p class="muted">Chargement…</p>';
+  const r = connected ? await cmd("MYTRIPS") : "ERR|BT";
+  if (!r.startsWith("MY")) { $("h-list").innerHTML = '<p class="muted">Connecte-toi à la voiture pour voir tes trajets.</p>'; return; }
+  const trips = r.split(";").slice(1).filter(Boolean).map(l => parseTrip(l.split("|")));
+  $("h-list").innerHTML = trips.length ? trips.map(t => `<div class="row"><div><b>${date(t.epoch) || "Trajet"}</b>
+    <div class="muted">${f(t.km, 1)} km · ${t.min} min · ${f(t.liters, 2)} L</div></div>
+    <div style="text-align:right"><b>${eur(t.cents)}</b><br>${t.paid ? '<span style="color:var(--green)">✓ payé</span>' : '<span style="color:var(--yellow)">à payer</span>'}
+    ${t.reviewed ? "" : `<br><button class="btn small sec" data-rate="${t.idx}">Noter</button>`}</div></div>`).join("") : '<p class="muted">Pas encore de trajet.</p>';
+  $("h-list").querySelectorAll("[data-rate]").forEach(b => b.onclick = () => showSummary(trips.find(t => t.idx === +b.dataset.rate)));
+}
+$("b-logout").onclick = async () => { await cmd("LOGOUT"); me = null; LS.removeItem("me"); LS.removeItem("pending"); $("nav-p").classList.add("hide"); clearInterval(statusTimer); show("login"); };
 $("b-torate").onclick = () => showSummary(lastTrip);
 function parseTrip(a) {
   return { idx: +a[0], pax: +a[1], km: a[2] / 10, min: +a[3], liters: +a[4], vmax: +a[5], cents: +a[6], persons: +a[7], paid: a[8] === "1", reviewed: a[9] === "1", epoch: +a[10] };
 }
 const QS = [["confort", "Confort"], ["securite", "Sécurité"], ["ambiance", "Ambiance / musique"], ["ponctu", "Ponctualité"]];
-let notes = [5, 5, 5, 5], sumTrip = null;
-function showSummary(t) {
+const QZ = ["Comment as-tu trouvé le confort du trajet ?", "Tu t'es senti(e) en sécurité ?", "Et l'ambiance à bord (musique, discussion) ?", "Le départ et l'arrivée étaient à l'heure ?"];
+const LBL = ["", "Très décevant", "Décevant", "Correct", "Bien", "Excellent"];
+const CHIPS = ["Merci ! 🙏", "Conduite très douce", "Super musique", "Un peu rapide", "Freinages brusques", "À refaire !"];
+let notes = [0, 0, 0, 0], step = 0, sumTrip = null, chipSel = [];
+// le resume reste affiche meme si la page est rechargee
+function savePending() { if (sumTrip && !sumTrip.reviewed) LS.setItem("pending", JSON.stringify({ trip: sumTrip, notes, step, chipSel, txt: ($("qz-txt") || {}).value || "" })); else LS.removeItem("pending"); }
+function showSummary(t, restore) {
   sumTrip = t;
   const vmoy = t.min > 0 ? t.km / (t.min / 60) : NaN;
   $("s-grid").innerHTML = [["DISTANCE", f(t.km, 1), "km"], ["DURÉE", t.min, "min"], ["ESSENCE", f(t.liters, 2), "L"],
     ["V. MOY", f(vmoy), "km/h"], ["V. MAX", t.vmax, "km/h"], ["CONSO", t.km > 0.5 ? f(t.liters / t.km * 100, 1) : "--", "L/100"]]
     .map(x => `<div class="t" style="--c:#bbb"><span>${x[0]}</span><b>${x[1]}</b><em>${x[2]}</em></div>`).join("");
   $("s-eur").textContent = eur(t.cents);
-  $("s-detail").textContent = `Essence partagée entre ${t.persons} personnes` + (me && me.fee ? ` + forfait ${eur(me.fee * 100)}` : "") + (t.epoch ? " · " + date(t.epoch) : "");
-  $("s-pay").textContent = me && me.debt > 0 ? `💶 À payer au conducteur : ${eur(me.debt)} au total` : "💶 À payer au conducteur";
-  notes = [5, 5, 5, 5];
-  $("s-qs").innerHTML = QS.map((q, i) => `<div class="q"><span>${q[1]}</span><div class="stars" data-q="${i}">${[1, 2, 3, 4, 5].map(n => `<button data-n="${n}" class="on">★</button>`).join("")}</div></div>`).join("");
-  document.querySelectorAll("#s-qs .stars").forEach(st => st.onclick = e => {
-    const n = +e.target.dataset.n; if (!n) return;
-    notes[+st.dataset.q] = n;
-    [...st.children].forEach(b => b.classList.toggle("on", +b.dataset.n <= n));
-  });
+  $("s-detail").textContent = `Essence partagée entre ${t.persons} personnes` + (t.epoch ? " · " + date(t.epoch) : "");
+  $("s-pay").textContent = me && me.debt > 0 ? `💶 À payer à Winancher : ${eur(me.debt)} au total` : "💶 À payer à Winancher";
+  if (restore) { notes = restore.notes; step = restore.step; chipSel = restore.chipSel || []; } else { notes = [0, 0, 0, 0]; step = 0; chipSel = []; }
   $("s-review").classList.toggle("hide", t.reviewed);
   $("s-thanks").classList.toggle("hide", !t.reviewed);
   show("sum");
+  renderQuiz(restore ? restore.txt : "");
+  savePending();
 }
-$("b-review").onclick = async () => {
-  const txt = $("s-txt").value.replace(/[|;\n\r]/g, " ").trim().slice(0, 60);
-  const r = await cmd(`REVIEW|${sumTrip.idx}|${notes.join("|")}|${txt}`);
-  if (r !== "OK") { $("e-review").textContent = errMsg(r); return; }
+function renderQuiz(txt) {
+  $("e-review").textContent = "";
+  $("qz-step").textContent = `Ton avis · ${step + 1}/5`;
+  $("qz-prog").style.width = (step / 5 * 100) + "%";
+  $("qz-back").style.visibility = step ? "visible" : "hidden";
+  if (step < 4) {
+    const n = notes[step];
+    $("qz-body").innerHTML = `<div class="muted">${QS[step][1]}</div><div class="qz-title">${QZ[step]}</div>
+      <div class="qz-stars">${[1, 2, 3, 4, 5].map(k => `<button data-n="${k}" class="${k <= n ? "on" : ""}" aria-label="${k} étoile(s)">★</button>`).join("")}</div>
+      <div class="qz-lbl" id="qz-lbl">${n ? LBL[n] : "Touche une étoile"}</div>`;
+    $("qz-body").querySelectorAll(".qz-stars button").forEach(b => b.onclick = () => {
+      const k = +b.dataset.n;
+      notes[step] = k;
+      $("qz-body").querySelectorAll(".qz-stars button").forEach(x => x.classList.toggle("on", +x.dataset.n <= k));
+      $("qz-lbl").textContent = LBL[k];
+      savePending();
+      setTimeout(() => { if (notes[step] === k && step < 4) { step++; renderQuiz(); savePending(); } }, 380);
+    });
+  } else {
+    $("qz-body").innerHTML = `<div class="muted">Pour finir</div><div class="qz-title">Un mot pour Winancher ?</div>
+      <div class="chips">${CHIPS.map(c => `<button class="${chipSel.includes(c) ? "on" : ""}">${c}</button>`).join("")}</div>
+      <input id="qz-txt" maxlength="60" placeholder="Facultatif">
+      <button class="btn" id="b-review">Envoyer mon avis</button>`;
+    $("qz-txt").value = txt || "";
+    $("qz-txt").oninput = savePending;
+    $("qz-body").querySelectorAll(".chips button").forEach(b => b.onclick = () => {
+      const c = b.textContent, i = chipSel.indexOf(c);
+      if (i >= 0) chipSel.splice(i, 1); else chipSel.push(c);
+      b.classList.toggle("on", i < 0);
+      savePending();
+    });
+    $("b-review").onclick = sendReview;
+  }
+}
+$("qz-back").onclick = () => { if (step > 0) { step--; renderQuiz(); savePending(); } };
+async function sendReview() {
+  if (notes.some(n => !n)) { step = notes.findIndex(n => !n); renderQuiz(); return; }
+  let txt = chipSel.concat($("qz-txt").value.trim() ? [$("qz-txt").value.trim()] : []).join(" · ");
+  txt = txt.replace(/[|;\n\r]/g, " ").slice(0, 60);
+  const line = `REVIEW|${sumTrip.idx}|${notes.join("|")}|${txt}`;
+  const r = connected ? await cmd(line) : "ERR|BT";
+  if (r !== "OK" && r !== "ERR|TRIP") {
+    if (r === "ERR|BT" || r === "ERR|TIMEOUT" || r === "ERR|LOGIN") { LS.setItem("queuedReview", line); doneReview("Ton avis sera envoyé dès que tu seras reconnecté à la voiture."); }
+    else $("e-review").textContent = errMsg(r);
+    return;
+  }
+  doneReview("Seul Winancher peut le lire.");
+}
+function doneReview(msg) {
   sumTrip.reviewed = true;
   if (lastTrip && lastTrip.idx === sumTrip.idx) lastTrip.reviewed = true;
+  LS.removeItem("pending");
   $("s-review").classList.add("hide");
   $("s-thanks").classList.remove("hide");
+  $("s-thanks").querySelector("p").textContent = msg;
   $("p-torate").classList.add("hide");
-};
-$("b-again").onclick = async () => {
-  if (!me) return show("login");
-  const r = await cmd(`LOGIN|${me.cred.name}|${me.cred.pin}`);
-  if (r.startsWith("OK")) enterPax(r, me.cred); else show("login");
-};
+}
+async function flushQueued() {  // avis ecrit hors connexion
+  const q = LS.getItem("queuedReview");
+  if (!q || !me) return;
+  const r = await cmd(q);
+  if (r === "OK" || r === "ERR|TRIP") LS.removeItem("queuedReview");
+}
+$("b-again").onclick = () => { if (!me) return show(connected ? "login" : "connect"); pView("trip"); };
 
 // ---------- conducteur ----------
-let hasOwner = true;
-$("b-owner").onclick = async () => {
-  const r = await cmd("HELLO|" + Math.floor(Date.now() / 1000));
-  hasOwner = r.split("|")[1] === "1";
-  $("own-title").textContent = hasOwner ? "Code conducteur" : "Choisis ton code conducteur";
-  $("own-hint").textContent = hasOwner ? "Seul le conducteur voit les avis et les sommes dues." : "4 chiffres, à garder pour toi : il protège les avis et les dettes.";
-  show("ownerlogin");
-};
-$("b-own-back").onclick = () => show("login");
-$("b-own").onclick = async () => {
-  const pin = $("i-own").value.trim();
-  if (!/^\d{4}$/.test(pin)) { $("e-own").textContent = ERR.FORMAT; return; }
-  if (!hasOwner) { const r = await cmd("OWNERSET|" + pin); if (r !== "OK") { $("e-own").textContent = errMsg(r); return; } }
-  if (!(await ownerLogin(pin, false))) $("e-own").textContent = ERR.BAD;
-};
 async function ownerLogin(pin, silent) {
   const r = await cmd("OWNER|" + pin);
   if (!r.startsWith("OK")) { if (silent) LS.removeItem("ownpin"); return false; }
@@ -466,7 +601,7 @@ async function ownerLogin(pin, silent) {
   LS.setItem("mode", "owner");
   $("i-price").value = a[1];
   $("i-fee").value = a[2];
-  $("who").textContent = "Mode conducteur";
+  $("who").textContent = "Winancher · conducteur";
   $("nav-o").classList.remove("hide");
   oView("dash");
   return true;
@@ -549,7 +684,13 @@ $("b-price").onclick = async () => {
   const r = await cmd(`PRICE|${p.toFixed(2)}|${fe.toFixed(2)}`);
   $("e-price").textContent = r === "OK" ? "✓ Enregistré" : errMsg(r);
 };
-$("b-own-out").onclick = () => { owner = false; LS.removeItem("ownpin"); LS.setItem("mode", "pax"); $("nav-o").classList.add("hide"); $("who").textContent = "Covoiturage & tableau de bord"; cmd("LOGOUT"); show("login"); };
+$("b-own-out").onclick = () => { owner = false; LS.removeItem("ownpin"); LS.setItem("mode", "pax"); $("nav-o").classList.add("hide"); $("who").textContent = "La voiture de Winancher"; cmd("LOGOUT"); show("login"); };
+
+// ---------- vraie app : installation + hors ligne ----------
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+let installEvt = null;
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; $("b-install").classList.remove("hide"); });
+$("b-install").onclick = async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt = null; $("b-install").classList.add("hide"); };
 
 // ---------- demarrage ----------
 $("b-connect").onclick = connect;
@@ -558,8 +699,10 @@ if (!native && /Android/i.test(navigator.userAgent)) {
   $("open-app").href = "intent://open" + (token ? "?t=" + token : "") + "#Intent;scheme=c3sport;package=com.c3gauge;S.browser_fallback_url=" + encodeURIComponent(location.origin + location.pathname + "C3Sport.apk") + ";end";
 }
 if (!native && !navigator.bluetooth) $("no-bt").classList.remove("hide");
-if (native) { $("b-connect").textContent = "Rechercher la voiture"; connect(); }
 show("connect");
+{ const pend = JSON.parse(LS.getItem("pending") || "null"); if (pend && LS.getItem("me")) showSummary(pend.trip, pend); }  // page rechargee : on reprend l'avis en cours
+if (native) { $("b-connect").textContent = "Rechercher la voiture"; connect(); }
+else autoReconnect();
 </script>
 </body>
 </html>
