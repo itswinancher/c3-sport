@@ -98,22 +98,20 @@ nav button.on{color:var(--red)}
 
   <!-- 1. connexion au boitier -->
   <section id="v-connect">
+    <div class="banner hide" id="get-app">
+      <a class="btn" id="open-app" href="#">📱 Utiliser l'app C3 Sport</a>
+      <p class="muted" style="margin:6px 0 0">Recommandé : reste connectée en permanence. Déjà installée, elle s'ouvre ; sinon elle se télécharge (autorise l'installation).</p>
+    </div>
+    <div class="banner hide" id="no-bt">
+      <b>Bluetooth web indisponible</b>
+      <p class="muted">Ouvre cette page dans <b>Chrome</b> sur Android ou sur ordinateur. Sur iPhone, utilise l'app gratuite « Bluefy ».</p>
+    </div>
     <div class="card">
       <h2>Bienvenue dans la F1 de Winancher</h2>
       <p class="muted">Approche-toi de la voiture (Bluetooth activé) puis touche le bouton. La musique en Bluetooth continue de marcher.</p>
       <button class="btn" id="b-connect">Se connecter à la voiture</button>
       <button class="btn sec hide" id="b-install">📲 Installer l'app C3 Sport</button>
       <div class="err" id="e-connect"></div>
-    </div>
-    <div class="banner hide" id="get-app">
-      <b>Tu as Android ?</b>
-      <p class="muted">L'app C3 Sport marche aussi sans Chrome.</p>
-      <a class="btn sec" id="open-app" href="#">Ouvrir l'app</a>
-      <a class="btn sec" href="C3Sport.apk" download>Installer l'app (APK)</a>
-    </div>
-    <div class="banner hide" id="no-bt">
-      <b>Bluetooth web indisponible</b>
-      <p class="muted">Ouvre cette page dans <b>Chrome</b> sur Android ou sur ordinateur. Sur iPhone, utilise l'app gratuite « Bluefy ».</p>
     </div>
   </section>
 
@@ -753,13 +751,15 @@ $("b-own-out").onclick = () => { owner = false; LS.removeItem("ownpin"); LS.setI
 // ---------- vraie app : installation + hors ligne ----------
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 let installEvt = null;
-window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; $("b-install").classList.remove("hide"); });
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; if (!/Android/i.test(navigator.userAgent)) $("b-install").classList.remove("hide"); });
 $("b-install").onclick = async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt = null; $("b-install").classList.add("hide"); };
 
 // ---------- demarrage ----------
 $("b-connect").onclick = connect;
 if (!native && /Android/i.test(navigator.userAgent)) {
   $("get-app").classList.remove("hide");
+  $("b-connect").classList.add("sec");
+  $("b-connect").textContent = "Continuer dans Chrome";
   $("open-app").href = "intent://open" + (token ? "?t=" + token : "") + "#Intent;scheme=c3sport;package=com.c3gauge;S.browser_fallback_url=" + encodeURIComponent(location.origin + location.pathname + "C3Sport.apk") + ";end";
 }
 if (!native && !navigator.bluetooth) $("no-bt").classList.remove("hide");
