@@ -202,6 +202,16 @@ nav button.on{color:var(--red)}
       <p class="muted" id="m-detail"></p>
     </div>
     <div class="card">
+      <h3>Batterie &amp; journal</h3>
+      <div class="row"><span>Batterie de la voiture</span><b id="m-batt">--</b></div>
+      <p class="muted" id="m-batt-txt"></p>
+      <button class="btn sec" id="b-log">Voir le journal du boîtier</button>
+      <div id="log-wrap" class="hide">
+        <button class="btn small sec" id="b-log-more">Plus ancien</button>
+        <pre id="log-box" style="white-space:pre-wrap;font-size:12px;line-height:1.45;background:#0f0f12;border-radius:10px;padding:10px;max-height:340px;overflow:auto;color:#cfcfd4"></pre>
+      </div>
+    </div>
+    <div class="card">
       <h3>Réglages</h3>
       <label>Prix du litre d'essence (€)</label><input id="i-price" inputmode="decimal">
       <label>Forfait par trajet et par passager (€)</label><input id="i-fee" inputmode="decimal">
@@ -668,6 +678,13 @@ async function loadRev() {
 $("b-more-rev").onclick = () => { revPage++; loadRev(); };
 function renderMe() {
   if (!owner) return;
+  const bv = parseFloat(D.bv);
+  if (!isNaN(bv) && bv > 5) {
+    const st = bv >= 13.2 ? ["en charge (moteur tourne)", "var(--green)"] : bv >= 12.4 ? ["bonne", "var(--green)"] : bv >= 12.2 ? ["moyenne", "var(--yellow)"] : bv >= 11.9 ? ["faible : le boîtier se réveille moins souvent", "var(--orange)"] : ["très faible : réveil au toucher seulement", "var(--red)"];
+    $("m-batt").textContent = f(bv, 1) + " V";
+    $("m-batt").style.color = st[1];
+    $("m-batt-txt").textContent = "État : " + st[0];
+  }
   const g = +(D.sg ?? 255);
   const none = g === 255 || isNaN(g);
   const col = v => v >= 80 ? "var(--green)" : v >= 55 ? "var(--yellow)" : "var(--red)";
@@ -679,6 +696,22 @@ function renderMe() {
   $("m-detail").textContent = none ? "Roule au moins 2 minutes pour avoir une note." :
     `${f(+D.sk, 1)} km · ${Math.round(+D.st / 60)} min · ${+D.sl > 0 ? f(+D.sl, 1) + " L/100" : "-- L/100"} · ${D.na} accél. fortes · ${D.nb} freinages forts`;
 }
+let logPage = 0;
+async function loadLog(more) {
+  if (!more) { logPage = 0; $("log-box").textContent = ""; }
+  const r = await cmd("LOG|" + logPage);
+  if (!r.startsWith("LOG|")) { $("log-box").textContent = errMsg(r); return; }
+  let t = r.slice(4);
+  if (!t) { $("b-log-more").classList.add("hide"); if (!more) $("log-box").textContent = "Journal vide."; return; }
+  const box = $("log-box"), atTop = more;
+  box.textContent = t + box.textContent;
+  $("log-wrap").classList.remove("hide");
+  $("b-log-more").classList.remove("hide");
+  if (!atTop) box.scrollTop = box.scrollHeight;
+  logPage++;
+}
+$("b-log").onclick = () => loadLog(false);
+$("b-log-more").onclick = () => loadLog(true);
 $("b-price").onclick = async () => {
   const p = parseFloat($("i-price").value.replace(",", ".")), fe = parseFloat(($("i-fee").value || "0").replace(",", "."));
   const r = await cmd(`PRICE|${p.toFixed(2)}|${fe.toFixed(2)}`);
