@@ -336,7 +336,7 @@ function renderLights() {
   });
 }
 const TILES = [
-  ["EAU", "e", 0, "°C", "var(--cyan)"], ["HUILE", "o", 0, "°C", "var(--orange)"], ["BATTERIE", "b", 1, "V", "var(--green)"],
+  ["EAU", "e", 0, "°C", "var(--cyan)"], ["0-100", "z", 1, "s", "#fff"], ["BATTERIE", "b", 1, "V", "var(--green)"],
   ["PÉDALE", "p", 0, "%", "var(--red)"], ["CONSO", "f", 1, "", "var(--yellow)"], ["AIR", "i", 0, "°C", "var(--sky)"],
   ["TRAJET", "k", 1, "km", "#bbb"], ["ESSENCE", "c", 2, "L", "var(--yellow)"], ["V. MAX", "x", 0, "km/h", "#fff"]
 ];
@@ -356,7 +356,7 @@ function renderDash() {
     $("t" + i).textContent = f(val, t[2]);
     $("u" + i).textContent = unit;
     let col = "";
-    if ((t[1] === "e" || t[1] === "o") && !isNaN(val)) col = val < 60 ? "var(--cyan)" : val > 108 ? "var(--red)" : "";
+    if (t[1] === "e" && !isNaN(val)) col = val < 60 ? "var(--cyan)" : val > 108 ? "var(--red)" : "";
     if (t[1] === "b" && !isNaN(val) && (val < 12 || val > 15)) col = "var(--red)";
     $("t" + i).style.color = col;
   });
