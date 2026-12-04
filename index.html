@@ -80,10 +80,13 @@ nav button.on{color:var(--red)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .chips button{border:1px solid #3a3a42;background:#1d1d23;color:#ddd;border-radius:20px;padding:8px 12px;font-size:14px}
 .chips button.on{border-color:var(--red);color:#fff}
+@keyframes blinkA{50%{opacity:.55}}
+#alert{animation:blinkA 1s infinite}
 .banner{background:#1d1d23;border:1px solid #33333b;border-radius:12px;padding:12px;margin:8px 0}
 </style>
 </head>
 <body>
+<div id="alert" class="hide" style="position:sticky;top:0;z-index:9;margin:0;padding:12px 14px;font-weight:800;font-size:17px;color:#fff;text-align:center"></div>
 <div class="wrap">
   <div class="brand">
     <svg viewBox="0 0 108 108"><rect width="108" height="108" rx="22" fill="#151518"/><path fill="#e10600" d="M30 52 54 36l24 16v8L54 44 30 60z"/><path fill="#e10600" d="M30 66 54 50l24 16v8L54 58 30 74z"/></svg>
@@ -116,7 +119,7 @@ nav button.on{color:var(--red)}
   <!-- 2. compte passager -->
   <section id="v-login" class="hide">
     <div class="card">
-      <div class="tabs"><button id="tab-log" class="on">Passager</button><button id="tab-reg">Nouveau</button><button id="tab-own">Winancher</button></div>
+      <div class="tabs"><button id="tab-log" class="on">Passager</button><button id="tab-reg">Nouveau</button><button id="tab-own">🔑 Winancher</button></div>
       <p class="muted hide" id="own-hint"></p>
       <div id="name-box"><label>Prénom</label><input id="i-name" maxlength="15" autocomplete="given-name"></div>
       <label id="pin-lbl">Code secret (4 chiffres)</label><input id="i-pin" inputmode="numeric" pattern="[0-9]*" maxlength="4" type="password" autocomplete="off">
@@ -351,7 +354,22 @@ const TILES = [
   ["TRAJET", "k", 1, "km", "#bbb"], ["ESSENCE", "c", 2, "L", "var(--yellow)"], ["V. MAX", "x", 0, "km/h", "#fff"]
 ];
 $("tiles").innerHTML = TILES.map((t, i) => `<div class="t" style="--c:${t[4]}"><span>${t[0]}</span><b id="t${i}">--</b><em id="u${i}">${t[3]}</em></div>`).join("");
+const ALERTS = { 1: ["🔥 SURCHAUFFE : arrête-toi dès que possible", "#e10600"], 2: ["🌡️ Eau chaude : ", "#e10600"], 3: ["🔋 Charge faible : alternateur ou batterie", "#ff9800"],
+  4: ["❄️ Moteur froid : pas de hauts régimes", "#ff9800"], 5: ["🔋 Batterie faible au démarrage", "#e10600"] };
+let lastAlert = 0;
+function renderAlert() {
+  const a = +(D.al || 0), el = $("alert");
+  if (!a || !ALERTS[a]) { el.classList.add("hide"); lastAlert = 0; return; }
+  let t = ALERTS[a][0];
+  if (a === 2) t += f(num("e")) + " °C";
+  el.textContent = t;
+  el.style.background = ALERTS[a][1];
+  el.classList.remove("hide");
+  if (a !== lastAlert && navigator.vibrate) navigator.vibrate(a <= 2 ? [300, 150, 300, 150, 300] : [250, 120, 250]);
+  lastAlert = a;
+}
 function renderDash() {
+  renderAlert();
   const v = num("v"), r = num("r");
   $("d-v").textContent = f(v);
   $("d-r").textContent = f(r);
@@ -391,7 +409,7 @@ $("tab-log").onclick = () => setTab("log");
 $("tab-reg").onclick = () => setTab("reg");
 $("tab-own").onclick = async () => { const r = await cmd("HELLO|" + Math.floor(Date.now() / 1000)); if (r.startsWith("OK")) hasOwner = r.split("|")[1] === "1"; setTab("own"); };
 const ERR = { BAD: "Prénom ou code incorrect.", EXISTS: "Ce prénom existe déjà : choisis « J'ai un compte ».", FULL: "La voiture a déjà 10 comptes. Demande à Winancher.",
-  FORMAT: "Prénom + code à 4 chiffres.", SETUP: "Code de l'écran incorrect (page PASSAGERS, en jaune).", SET: "Le conducteur a déjà son code.", QR: "Scanne le QR code sur l'écran de la voiture (dernière page) pour créer un compte.", LOGIN: "Reconnecte-toi.",
+  FORMAT: "Prénom + code à 4 chiffres.", OWNERNAME: "Winancher, c'est le conducteur : utilise l'onglet 🔑 Winancher.", SETUP: "Code de l'écran incorrect (page PASSAGERS, en jaune).", SET: "Le conducteur a déjà son code.", QR: "Scanne le QR code sur l'écran de la voiture (dernière page) pour créer un compte.", LOGIN: "Reconnecte-toi.",
   BT: "Bluetooth perdu, réessaie.", TIMEOUT: "Pas de réponse de la voiture.", OWNER: "Code conducteur requis.", TRIP: "Trajet déjà noté." };
 const errMsg = r => ERR[r.split("|")[1]] || "Erreur : " + r;
 
@@ -401,7 +419,11 @@ async function onConnected() {
   if (h.startsWith("OK")) hasOwner = h.split("|")[1] === "1";
   if (LS.getItem("ownpin") && LS.getItem("mode") === "owner") { if (await ownerLogin(LS.getItem("ownpin"), true)) return; }
   const saved = JSON.parse(LS.getItem("me") || "null");
-  if (saved && LS.getItem("mode") !== "owner") { const r = await cmd(`LOGIN|${saved.name}|${saved.pin}`); if (r.startsWith("OK")) return enterPax(r, saved); }
+  if (saved && LS.getItem("mode") !== "owner") {
+    const r = await cmd(`LOGIN|${saved.name}|${saved.pin}`);
+    if (r.startsWith("OK")) return enterPax(r, saved);
+    if (r === "ERR|OWNERNAME") LS.removeItem("me");  // ancien compte passager "Winancher" : on bascule sur le mode conducteur
+  }
   if (!me && !owner) { show("login"); setTab(!hasOwner ? "own" : token ? "reg" : "log"); }
 }
 function onLost() { connected = false; setStatus("Boîtier perdu, recherche…", false); }
@@ -421,6 +443,7 @@ $("b-login").onclick = async () => {
   }
   if (!name || !/^\d{4}$/.test(pin)) { $("e-login").textContent = ERR.FORMAT; return; }
   if (/[|;,]/.test(name)) { $("e-login").textContent = "Pas de | ; , dans le prénom."; return; }
+  if (name.toLowerCase() === "winancher") { $("i-name").value = ""; setTab("own"); $("e-login").textContent = ERR.OWNERNAME; return; }
   const r = await cmd(tab === "reg" ? `REG|${name}|${pin}|${token}` : `LOGIN|${name}|${pin}`);
   if (!r.startsWith("OK")) { $("e-login").textContent = errMsg(r); return; }
   LS.setItem("me", JSON.stringify({ name, pin }));
