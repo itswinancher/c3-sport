@@ -16,6 +16,7 @@
 <style>
 :root{--bg:#0b0b0d;--tile:#17171b;--line:#26262c;--red:#e10600;--grey:#8a8a93;--txt:#f2f2f4;--cyan:#2ed3f0;--orange:#ff9800;--green:#34d058;--yellow:#ffd60a;--sky:#7fb8ff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{overscroll-behavior-y:none}
 html,body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 body{min-height:100vh;padding:env(safe-area-inset-top) 0 calc(70px + env(safe-area-inset-bottom))}
 h1,h2,h3{margin:0}
@@ -294,7 +295,14 @@ async function connect() {
     await gattUp();
   } catch (e) { $("e-connect").textContent = e.name === "NotFoundError" ? "Aucun boîtier choisi." : "Connexion impossible : " + e.message; setStatus("Déconnecté", false); }
 }
+function welcomeBack() {  // page rechargee : on garde qui tu es, 1 appui pour reprendre
+  const saved = JSON.parse(LS.getItem("me") || "null"), own = LS.getItem("mode") === "owner" && LS.getItem("ownpin");
+  if (!saved && !own) return;
+  document.querySelector("#v-connect h2").textContent = own ? "Rebonjour Winancher 👋" : `Rebonjour ${saved.name} 👋`;
+  $("b-connect").textContent = "Reprendre (1 appui)";
+}
 async function autoReconnect() {
+  welcomeBack();
   if (native || !navigator.bluetooth || !navigator.bluetooth.getDevices) return;
   try {
     const list = await navigator.bluetooth.getDevices();
@@ -324,7 +332,7 @@ async function gattUp() {
     await chData.startNotifications();
     setStatus("Connecté", true);
     onConnected();
-  } catch (e) { setStatus("Recherche…", false); setTimeout(gattUp, 3000); }
+  } catch (e) { setStatus("Recherche de la voiture…", false); setTimeout(gattUp, 3000); }
 }
 
 // ---------- donnees en direct ----------
