@@ -1,0 +1,60 @@
+name: Validation (PWA)
+
+# Site statique (HTML + JS inline + service worker + manifest) : pas de build.
+# Vérifie la structure HTML, la syntaxe JS et le manifest.
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  valider:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Durcir le runner (audit des connexions sortantes)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: HTML (html-validate 11.29.0, règles dans .htmlvalidate.json)
+        env:
+          NPM_CONFIG_IGNORE_SCRIPTS: "true"
+        run: npx --yes html-validate@11.29.0 index.html
+      - name: Syntaxe JavaScript (script inline de index.html et sw.js)
+        run: |
+          set -euo pipefail
+          node --check sw.js
+          node -e '
+            const fs = require("fs");
+            const html = fs.readFileSync("index.html", "utf8");
+            const blocs = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+            if (blocs.length === 0) { console.error("aucun script inline trouvé"); process.exit(1); }
+            blocs.forEach((b, i) => fs.writeFileSync(process.env.RUNNER_TEMP + "/inline-" + i + ".js", b));
+            console.log(blocs.length + " script(s) inline extrait(s)");
+          '
+          for f in "$RUNNER_TEMP"/inline-*.js; do node --check "$f"; done
+      - name: Manifest (JSON valide, champs requis, icônes présentes)
+        run: |
+          node -e '
+            const fs = require("fs");
+            const m = JSON.parse(fs.readFileSync("manifest.webmanifest", "utf8"));
+            for (const k of ["name", "start_url", "display", "icons"]) {
+              if (!m[k]) { console.error("champ manquant : " + k); process.exit(1); }
+            }
+            for (const i of m.icons) {
+              if (!fs.existsSync(i.src)) { console.error("icône absente : " + i.src); process.exit(1); }
+            }
+            console.log("manifest OK (" + m.icons.length + " icônes)");
+          '

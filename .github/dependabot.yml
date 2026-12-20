@@ -1,0 +1,10 @@
+# Propose chaque semaine la mise à jour des actions GitHub épinglées par empreinte de commit
+# (délai de 7 jours avant de proposer une version tout juste publiée).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7

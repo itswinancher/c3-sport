@@ -1,0 +1,11 @@
+{
+  "extends": ["html-validate:recommended"],
+  "rules": {
+    "no-inline-style": "off",
+    "no-implicit-button-type": "off",
+    "no-implicit-input-type": "off",
+    "unique-landmark": "off",
+    "autocomplete-password": "off",
+    "empty-heading": "off"
+  }
+}
